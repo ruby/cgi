@@ -25,7 +25,7 @@ module CGI::Escape
       '%' + m.unpack('H2' * m.bytesize).join('%').upcase
     end
     buffer.tr!(' ', '+')
-    buffer.force_encoding(encoding)
+    buffer.force_encoding(encoding.ascii_compatible? ? encoding : Encoding::US_ASCII)
   end
 
   # URL-decode an application/x-www-form-urlencoded string with encoding(optional).
@@ -33,7 +33,11 @@ module CGI::Escape
   #      # => "'Stop!' said Fred"
   def unescape(string, encoding = @@accept_charset)
     string = string_value(string)
-    str = string.tr('+', ' ')
+    str = string
+    # A wide encoding stores each ASCII character in more than one byte, so
+    # the percent sequences have to be read as characters (cgi#89).
+    str = str.encode(Encoding::UTF_8) unless str.encoding.ascii_compatible?
+    str = str.tr('+', ' ')
     str = str.b
     str.gsub!(/((?:%[0-9a-fA-F]{2})+)/) do |m|
       [m.delete('%')].pack('H*')
@@ -53,7 +57,7 @@ module CGI::Escape
     buffer.gsub!(/([^a-zA-Z0-9_.\-~]+)/) do |m|
       '%' + m.unpack('H2' * m.bytesize).join('%').upcase
     end
-    buffer.force_encoding(encoding)
+    buffer.force_encoding(encoding.ascii_compatible? ? encoding : Encoding::US_ASCII)
   end
   alias escape_uri_component escapeURIComponent
 
@@ -62,7 +66,8 @@ module CGI::Escape
   #      # => "'Stop!'+said Fred"
   def unescapeURIComponent(string, encoding = @@accept_charset)
     string = string_value(string)
-    str = string.b
+    str = string.encode(Encoding::UTF_8) unless string.encoding.ascii_compatible?
+    str = str.b
     str.gsub!(/((?:%[0-9a-fA-F]{2})+)/) do |m|
       [m.delete('%')].pack('H*')
     end
