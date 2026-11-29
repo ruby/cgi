@@ -92,6 +92,23 @@ class CGICoreTest < Test::Unit::TestCase
     $stdin = STDIN
   end
 
+  def test_cgi_core_params_POST_reads_the_query_string
+    body = 'body=1'
+    update_env(
+      'REQUEST_METHOD' => 'POST',
+      'CONTENT_LENGTH' => body.bytesize.to_s,
+      'QUERY_STRING'   => 'q=2&body=from-query',
+    )
+    $stdin = StringIO.new(body)
+    cgi = CGI.new
+    assert_equal('1', cgi['body'])
+    assert_equal(['1', 'from-query'], cgi.params['body'])
+    assert_equal('2', cgi['q'])
+    assert_equal(['2'], cgi.params['q'])
+  ensure
+    $stdin = STDIN
+  end
+
   def test_cgi_core_params_POST_without_content_length
     update_env(
       'REQUEST_METHOD'  => 'POST',

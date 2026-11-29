@@ -848,6 +848,7 @@ class CGI
         boundary = $1.dup
         @multipart = true
         @params = read_multipart(boundary, Integer(content_length))
+        append_query_string(@params)
       else
         @multipart = false
         @params = CGI.parse(
@@ -860,10 +861,21 @@ class CGI
                       end
                     when "POST"
                       stdinput.binmode if defined? stdinput.binmode
-                      if content_length.nil?
-                        stdinput.read or ''
+                      body = if content_length.nil?
+                        stdinput.read || ''
                       else
-                        stdinput.read(Integer(content_length)) or ''
+                        stdinput.read(Integer(content_length)) || ''
+                      end
+                      # The query string is independent of the method (cgi#57).
+                      # Body values stay first, so cgi[key] is unchanged when
+                      # the same name is in both places.
+                      query = env_table['QUERY_STRING'] || ""
+                      if query.empty?
+                        body
+                      elsif body.empty?
+                        query
+                      else
+                        "#{body}&#{query}"
                       end
                     else
                       read_from_cmdline
@@ -887,6 +899,16 @@ class CGI
       @cookies = CGI::Cookie.parse((env_table['HTTP_COOKIE'] or env_table['COOKIE']))
     end
     private :initialize_query
+
+    def append_query_string(params)
+      query = env_table['QUERY_STRING'] || ""
+      return params if query.empty?
+      CGI.parse(query).each do |key, values|
+        (params[key] ||= []).concat(values)
+      end
+      params
+    end
+    private :append_query_string
 
     # Returns whether the form contained multipart/form-data
     def multipart?
