@@ -148,6 +148,16 @@ class CGIEscapeTest < Test::Unit::TestCase
     assert_raise(TypeError) { CGI.unescapeURIComponent(nil) }
   end
 
+  def test_cgi_escape_html_returns_a_string
+    subclass = Class.new(String)
+    plain = CGI.escapeHTML(subclass.new("a"))
+    escaped = CGI.escapeHTML(subclass.new("&"))
+    assert_instance_of(String, plain)
+    assert_instance_of(String, escaped)
+    assert_equal("a", plain)
+    assert_equal("&amp;", escaped)
+  end
+
   def test_cgi_escapeHTML
     assert_equal("&#39;&amp;&quot;&gt;&lt;", CGI.escapeHTML("'&\"><"))
   end
@@ -406,6 +416,16 @@ class CGIEscapePureRubyTest < Test::Unit::TestCase
   end
 
   include CGIEscapeTest::UnescapeHTMLTests
+
+  def test_cgi_escape_html_returns_a_string
+    subclass = Class.new(String)
+    plain = CGI.escapeHTML(subclass.new("a"))
+    escaped = CGI.escapeHTML(subclass.new("&"))
+    assert_instance_of(String, plain)
+    assert_instance_of(String, escaped)
+    assert_equal("a", plain)
+    assert_equal("&amp;", escaped)
+  end
 
   def test_cgi_escapeHTML_with_invalid_byte_sequence
     assert_equal("&lt;\xA4??&gt;", CGI.escapeHTML(%[<\xA4??>]))
