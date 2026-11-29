@@ -88,6 +88,21 @@ class CGIEscapeTest < Test::Unit::TestCase
     assert_equal('%26%3C%3E%22%20%E3%82%86%E3%82%93%E3%82%86%E3%82%93'.ascii_only?, CGI.escapeURIComponent(@str1).ascii_only?) if defined?(::Encoding)
   end
 
+  def test_escape_and_unescape_utf16
+    bom = "\uFEFF".encode(Encoding::UTF_16LE)
+    escaped = CGI.escape_uri_component(bom)
+    assert_equal("%FF%FE", escaped)
+    assert_equal(Encoding::US_ASCII, escaped.encoding)
+    assert_equal(bom, CGI.unescape_uri_component(escaped.encode(Encoding::UTF_16LE)))
+
+    form = CGI.escape("a b".encode(Encoding::UTF_16LE))
+    assert_equal("a%00+%00b%00", form)
+    assert_equal(Encoding::US_ASCII, form.encoding)
+
+    assert_equal("A", CGI.unescape_uri_component("%41".encode(Encoding::UTF_16LE)))
+    assert_equal("A", CGI.unescape("%41".encode(Encoding::UTF_16LE)))
+  end
+
   def test_cgi_escape_uri_component
     assert_equal('%26%3C%3E%22%20%E3%82%86%E3%82%93%E3%82%86%E3%82%93', CGI.escape_uri_component(@str1))
   end
