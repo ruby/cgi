@@ -77,13 +77,10 @@ optimized_escape_html(VALUE str)
         }
     }
 
-    if (RSTRING_LEN(str) < (dest - buf)) {
-        escaped = rb_str_new(buf, dest - buf);
-        preserve_original_state(str, escaped);
-    }
-    else {
-        escaped = rb_str_dup(str);
-    }
+    /* Always a String. rb_str_dup kept a subclass when nothing was
+     * escaped, so the class depended on the input (cgi#19). */
+    escaped = rb_str_new(buf, dest - buf);
+    preserve_original_state(str, escaped);
     ALLOCV_END(vbuf);
     return escaped;
 }

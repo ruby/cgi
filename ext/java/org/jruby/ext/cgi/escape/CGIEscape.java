@@ -116,13 +116,15 @@ public class CGIEscape implements Library {
             }
         }
 
-        if (dest != null) {
-            dest.cat(cstrBytes, cstr + beg, len - beg);
-            preserve_original_state(str, dest);
-            return dest;
-        } else {
-            return str.strDup(runtime);
+        if (dest == null) {
+            // Always a String. strDup kept a subclass when nothing was
+            // escaped, so the class depended on the input (cgi#19).
+            dest = RubyString.newStringLight(runtime, len);
+            beg = 0;
         }
+        dest.cat(cstrBytes, cstr + beg, len - beg);
+        preserve_original_state(str, dest);
+        return dest;
     }
 
     // Set of i has to happen outside this; see MATCH macro in MRI ext/cgi/escape/escape.c
