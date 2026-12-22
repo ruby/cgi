@@ -327,7 +327,7 @@ class CGI
       end
       if @output_hidden
         body << @output_hidden.collect{|k,v|
-          "<INPUT TYPE=\"HIDDEN\" NAME=\"#{k}\" VALUE=\"#{v}\">"
+          "<INPUT TYPE=\"HIDDEN\" NAME=\"#{CGI.escapeHTML(k.to_s)}\" VALUE=\"#{CGI.escapeHTML(v.to_s)}\">"
         }.join
       end
       super(attributes){body}
