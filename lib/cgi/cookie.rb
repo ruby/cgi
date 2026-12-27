@@ -67,6 +67,7 @@ class CGI
     #          the value of the +SCRIPT_NAME+ environment variable.
     #   domain:: the domain for which this cookie applies.
     #   expires:: the time at which this cookie expires, as a +Time+ object.
+    #   max_age:: the number of seconds until this cookie expires, as an +Integer+.
     #   secure:: whether this cookie is a secure cookie or not (default to
     #            false).  Secure cookies are only transmitted to HTTPS
     #            servers.
@@ -77,6 +78,7 @@ class CGI
     def initialize(name = "", *value)
       @domain = nil
       @expires = nil
+      @max_age = nil
       if name.kind_of?(String)
         self.name = name
         self.path = (%r|\A(.*/)| =~ ENV["SCRIPT_NAME"] ? $1 : "")
@@ -96,6 +98,7 @@ class CGI
       self.path = options["path"] || (%r|\A(.*/)| =~ ENV["SCRIPT_NAME"] ? $1 : "")
       self.domain = options["domain"]
       @expires = options["expires"]
+      self.max_age = options["max_age"]
       @secure = options["secure"] == true
       @httponly = options["httponly"] == true
 
@@ -134,6 +137,15 @@ class CGI
 
     # Time at which this cookie expires, as a +Time+
     attr_accessor :expires
+    # Number of seconds until this cookie expires, as an +Integer+
+    attr_reader :max_age
+    # Set number of seconds until this cookie expires
+    def max_age=(val)
+      if !val.nil? && !val.is_a?(Integer)
+        raise ArgumentError, "invalid max_age: #{val.inspect}"
+      end
+      @max_age = val
+    end
     # True if this cookie is secure; false otherwise
     attr_reader :secure
     # True if this cookie is httponly; false otherwise
@@ -171,6 +183,7 @@ class CGI
       buf << "; domain=#{@domain}" if @domain
       buf << "; path=#{@path}"     if @path
       buf << "; expires=#{CGI.rfc1123_date(@expires)}" if @expires
+      buf << "; Max-Age=#{@max_age}" if @max_age
       buf << "; secure"            if @secure
       buf << "; HttpOnly"          if @httponly
       buf

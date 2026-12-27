@@ -204,6 +204,36 @@ class CGICookieTest < Test::Unit::TestCase
   end
 
 
+  def test_cgi_cookie_max_age
+    cookie = CGI::Cookie.new('name1', 'val1')
+    assert_nil(cookie.max_age)
+
+    cookie = CGI::Cookie.new('name' => 'name1', 'value' => 'val1', 'path' => '/', 'max_age' => 3600)
+    assert_equal(3600, cookie.max_age)
+    assert_equal('name1=val1; path=/; Max-Age=3600', cookie.to_s)
+
+    cookie.max_age = 0
+    assert_equal(0, cookie.max_age)
+    assert_equal('name1=val1; path=/; Max-Age=0', cookie.to_s)
+
+    cookie.max_age = -1
+    assert_equal(-1, cookie.max_age)
+    assert_equal('name1=val1; path=/; Max-Age=-1', cookie.to_s)
+
+    cookie.max_age = nil
+    assert_nil(cookie.max_age)
+    assert_equal('name1=val1; path=/', cookie.to_s)
+
+    assert_raise(ArgumentError) do
+      CGI::Cookie.new('name' => 'name1', 'value' => 'val1', 'max_age' => "3600; HttpOnly")
+    end
+
+    assert_raise(ArgumentError) do
+      cookie.max_age = 3.5
+    end
+  end
+
+
   instance_methods.each do |method|
     private method if method =~ /^test_(.*)/ && $1 != ENV['TEST']
   end if ENV['TEST']
