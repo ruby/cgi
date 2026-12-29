@@ -79,6 +79,10 @@ class CGIEscapeTest < Test::Unit::TestCase
     end;
   end
 
+  def test_cgi_unescape_invalid_byte_sequence
+    assert_equal("\x80 +", CGI.unescape("\x80+%2B"))
+  end
+
   def test_cgi_unescape_nil
     assert_raise(TypeError) { CGI.unescape(nil) }
   end
