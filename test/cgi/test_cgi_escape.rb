@@ -407,6 +407,11 @@ class CGIEscapePureRubyTest < Test::Unit::TestCase
 
   include CGIEscapeTest::UnescapeHTMLTests
 
+  def test_escapeHTML_type_error
+    assert_raise_with_message(TypeError, "no implicit conversion of nil into String") { CGI.escapeHTML(nil) }
+    assert_raise(TypeError) { CGI.escapeHTML(BasicObject.new) }
+  end
+
   def test_cgi_escapeHTML_with_invalid_byte_sequence
     assert_equal("&lt;\xA4??&gt;", CGI.escapeHTML(%[<\xA4??>]))
   end
