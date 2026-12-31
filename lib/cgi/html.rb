@@ -238,14 +238,14 @@ class CGI
       end
       values.collect{|value|
         if value.kind_of?(String)
-          checkbox(name, value) + value
+          checkbox(name, value) + CGI.escapeHTML(value)
         else
           if value[-1] == true || value[-1] == false
             checkbox(name, value[0],  value[-1]) +
-            value[-2]
+            CGI.escapeHTML(value[-2])
           else
             checkbox(name, value[0]) +
-            value[-1]
+            CGI.escapeHTML(value[-1])
           end
         end
       }.join
@@ -610,15 +610,15 @@ class CGI
                "MULTIPLE" => multiple }){
         values.collect{|value|
           if value.kind_of?(String)
-            option({ "VALUE" => value }){ value }
+            option({ "VALUE" => value }){ CGI.escapeHTML(value) }
           else
             if value[value.size - 1] == true
               option({ "VALUE" => value[0], "SELECTED" => true }){
-                value[value.size - 2]
+                CGI.escapeHTML(value[value.size - 2])
               }
             else
               option({ "VALUE" => value[0] }){
-                value[value.size - 1]
+                CGI.escapeHTML(value[value.size - 1])
               }
             end
           end
@@ -689,14 +689,14 @@ class CGI
       end
       values.collect{|value|
         if value.kind_of?(String)
-          radio_button(name, value) + value
+          radio_button(name, value) + CGI.escapeHTML(value)
         else
           if value[-1] == true || value[-1] == false
             radio_button(name, value[0],  value[-1]) +
-            value[-2]
+            CGI.escapeHTML(value[-2])
           else
             radio_button(name, value[0]) +
-            value[-1]
+            CGI.escapeHTML(value[-1])
           end
         end
       }.join
