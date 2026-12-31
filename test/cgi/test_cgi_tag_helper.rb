@@ -352,4 +352,16 @@ class CGITagHelperTest < Test::Unit::TestCase
     assert_equal('<!DOCTYPE HTML><HTML BLA="TEST"></HTML>',cgi.html("BLA"=>"TEST"){})
   end
 
+  def test_cgi_tag_helper_escapes_group_labels
+    update_env(
+      'REQUEST_METHOD' => 'GET',
+    )
+    cgi = CGI.new('html4')
+    label = '<script>alert(1)</script>'
+    escaped = '&lt;script&gt;alert(1)&lt;/script&gt;'
+
+    assert_equal(%Q(<INPUT TYPE="checkbox" NAME="foo" VALUE="#{escaped}" CHECKED>#{escaped}), cgi.checkbox_group('foo', [label, label, true]))
+    assert_equal(%Q(<INPUT TYPE="radio" NAME="foo" VALUE="#{escaped}" CHECKED>#{escaped}), cgi.radio_group('foo', [label, label, true]))
+    assert_equal(%Q(<SELECT NAME="foo"><OPTION VALUE="#{escaped}" SELECTED>#{escaped}</OPTION></SELECT>), cgi.popup_menu('foo', [label, label, true]))
+  end
 end
