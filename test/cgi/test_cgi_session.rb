@@ -169,6 +169,22 @@ class CGISessionTest < Test::Unit::TestCase
     session.close
   end
 
+  def test_cgi_session_form_escapes_hidden_fields
+    update_env(
+      'REQUEST_METHOD'  => 'GET',
+      'QUERY_STRING'    => 'a%22%3Eb=%22%3E%3Cscript%3Ealert(1)%3C/script%3E',
+      'SERVER_SOFTWARE' => 'Apache 2.2.0',
+      'SERVER_PROTOCOL' => 'HTTP/1.1',
+    )
+    cgi = CGI.new("html4")
+    session = CGI::Session.new(cgi,"tmpdir"=>@session_dir,"session_key"=>'a">b',"no_cookies"=>true)
+    assert_equal('"><script>alert(1)</script>',session.session_id)
+    assert_include(cgi.form{"foo".dup},
+                   '<INPUT TYPE="HIDDEN" NAME="a&quot;&gt;b"' \
+                   ' VALUE="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;">')
+    session.close
+  end
+
   def test_cgi_session_filestore_path
     session_id = "banana"
     path_default = session_file_store_path("tmpdir"=>@session_dir, "session_id"=>session_id)
